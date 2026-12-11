@@ -73,4 +73,21 @@ public class HibernateService {
             throw e;
         }
     }
+
+    public List<Object[]> visitasCaras(double importeMinimo) {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery(
+                            """
+                            SELECT v.fecha, v.motivo, v.importe, m.nombre, m.nombre_dueno
+                            FROM Visita v
+                            JOIN v.mascota_id m
+                            WHERE v.importe > :importeMinimo
+                            ORDER BY v.importe DESC
+                            """,
+                            Object[].class
+                    )
+                    .setParameter("importeMinimo", importeMinimo)
+                    .list();
+        }
+    }
 }
