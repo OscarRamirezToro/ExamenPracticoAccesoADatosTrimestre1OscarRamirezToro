@@ -48,4 +48,29 @@ public class HibernateService {
             ).list();
         }
     }
+
+    public void moverVisita(long visitaId, long mascotaOrigenId, long mascotaDestinoId) {
+        Transaction tx = null;
+
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+
+            Visita visita = session.get(Visita.class, visitaId);
+            Mascota destino = session.get(Mascota.class, mascotaDestinoId);
+
+            if (visita == null || destino == null || visita.getMascota_id() == null
+                    || visita.getMascota_id().getId() != mascotaOrigenId) {
+                throw new IllegalArgumentException("Datos de visita o mascotas no válidos para el traslado.");
+            }
+
+            visita.setMascota_id(destino);
+
+            tx.commit();
+        } catch (Exception e) {
+            if (tx != null) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
 }
