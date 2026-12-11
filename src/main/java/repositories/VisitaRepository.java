@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public interface VisitaRepository {
     Visita save(Visita visita);
-    Optional<Visita> findById(Visita visita);
+    Optional<Visita> findById(Long id);
     List<Visita> findAll();
     void delete(Visita visita);
 }
