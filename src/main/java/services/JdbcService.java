@@ -72,4 +72,16 @@ public class JdbcService {
             psUpdate.executeUpdate();
         }
     }
+
+    public double facturacionPorMascota(long mascotaId) throws SQLException {
+        String sql = "SELECT COALESCE(SUM(importe), 0) FROM Visita WHERE mascota_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setLong(1, mascotaId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getDouble(1) : 0.0;
+            }
+        }
+    }
 }
