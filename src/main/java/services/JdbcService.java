@@ -1,6 +1,7 @@
 package services;
 
 import models.Mascota;
+import models.Visita;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -48,5 +49,27 @@ public class JdbcService {
         }
 
         return insertadas;
+    }
+
+    public void registrarVisita(Visita visita) throws SQLException {
+        String sqlInsert = "INSERT INTO Visita (fecha, motivo, importe, mascota_id) VALUES (?, ?, ?, ?)";
+        String sqlUpdate = "UPDATE Mascota SET ultima_visita = ? WHERE id = ?";
+
+        long mascotaId = visita.getMascota_id().getId();
+        Date fechaSql = Date.valueOf(visita.getFecha());
+
+        try (PreparedStatement psInsert = connection.prepareStatement(sqlInsert);
+             PreparedStatement psUpdate = connection.prepareStatement(sqlUpdate)) {
+
+            psInsert.setDate(1, fechaSql);
+            psInsert.setString(2, visita.getMotivo());
+            psInsert.setObject(3, visita.getImporte(), Types.DOUBLE);
+            psInsert.setLong(4, mascotaId);
+            psInsert.executeUpdate();
+
+            psUpdate.setDate(1, fechaSql);
+            psUpdate.setLong(2, mascotaId);
+            psUpdate.executeUpdate();
+        }
     }
 }
