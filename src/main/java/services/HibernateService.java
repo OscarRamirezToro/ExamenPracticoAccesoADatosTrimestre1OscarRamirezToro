@@ -6,6 +6,8 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import java.util.List;
+
 public class HibernateService {
 
     private final SessionFactory sessionFactory;
@@ -35,6 +37,15 @@ public class HibernateService {
                 tx.rollback();
             }
             throw e;
+        }
+    }
+
+    public List<Mascota> buscarFichaCompleta() {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery(
+                    "SELECT DISTINCT m FROM Mascota m LEFT JOIN FETCH m.visitas",
+                    Mascota.class
+            ).list();
         }
     }
 }
